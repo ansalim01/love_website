@@ -3,3 +3,7 @@ Thumbs.db
 node_modules/
 .env
 .env.*
+!.env.example
+
+.preview-browser/
+.preview/

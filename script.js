@@ -1,3 +1,5 @@
+import { validatePlan, formatPlan } from './date-plan.js';
+
 const noButton = document.querySelector('#no');
 const yesButton = document.querySelector('#yes');
 const hint = document.querySelector('#hint');
@@ -49,12 +51,15 @@ function celebrate() {
   }
 }
 yesButton.addEventListener('click', () => {
+  document.body.classList.add('planning');
+  updateDateMinimum();
   document.querySelector('#invite-content').hidden = true;
   document.querySelector('#success-content').hidden = false;
   document.querySelector('#success-title').focus({ preventScroll: true });
   celebrate();
 });
 document.querySelector('#again').addEventListener('click', () => {
+  document.body.classList.remove('planning');
   document.querySelector('#success-content').hidden = true;
   document.querySelector('#invite-content').hidden = false;
   noButton.classList.remove('escaping');
@@ -62,4 +67,84 @@ document.querySelector('#again').addEventListener('click', () => {
   escapes = 0;
   hint.textContent = 'Мне кажется, ответ уже в твоём сердце';
   yesButton.focus({ preventScroll: true });
+});
+
+const form = document.querySelector('#date-form');
+const dateInput = document.querySelector('#date');
+const timeInput = document.querySelector('#time');
+const venueInput = document.querySelector('#venue');
+const error = document.querySelector('#form-error');
+const status = document.querySelector('#share-status');
+const submit = document.querySelector('#send-plan');
+const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+document.querySelector('#timezone-note').textContent = `Время в твоём часовом поясе: ${timezone.replaceAll('_', ' ')}. Он будет указан в приглашении.`;
+let lastPayload = '';
+let requestId = '';
+
+function updateDateMinimum() {
+  const now = new Date();
+  dateInput.min = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+updateDateMinimum();
+
+function getPlan() {
+  const data = Object.fromEntries(new FormData(form));
+  const local = new Date(`${data.date}T${data.time}`);
+  return { ...data, venue: data.venue.trim(), note: data.note.trim(), timezone, instant: Number.isFinite(local.getTime()) ? local.toISOString() : '' };
+}
+
+function updatePreview() {
+  updateDateMinimum();
+  error.hidden = true;
+  status.textContent = '';
+  venueInput.setCustomValidity('');
+  timeInput.setCustomValidity('');
+  const plan = getPlan();
+  const issue = validatePlan(plan);
+  document.querySelector('#plan-summary').textContent = issue
+    ? `${plan.activity}${plan.venue ? ` · ${plan.venue}` : ''}\n${plan.date && plan.time ? `${plan.date} · ${plan.time}` : 'Осталось выбрать место, дату и время'}`
+    : formatPlan(plan);
+}
+form.addEventListener('input', updatePreview);
+form.addEventListener('change', updatePreview);
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (submit.disabled) return;
+  const plan = getPlan();
+  const issue = validatePlan(plan);
+  if (issue) {
+    error.textContent = issue;
+    error.hidden = false;
+    return;
+  }
+  const serialized = JSON.stringify(plan);
+  if (serialized !== lastPayload) {
+    requestId = crypto.randomUUID();
+    lastPayload = serialized;
+  }
+  submit.disabled = true;
+  document.querySelector('#again').disabled = true;
+  error.hidden = true;
+  status.textContent = 'Отправляем наш маленький план…';
+  try {
+    const response = await fetch('/api/invitations', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...plan, requestId }), signal: AbortSignal.timeout(20000),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || 'Не удалось отправить приглашение. Попробуй ещё раз.');
+    status.textContent = 'Приглашение доставлено в Telegram. Теперь ждём нашу встречу ♡';
+    celebrate();
+  } catch (failure) {
+    status.textContent = '';
+    error.textContent = failure.name === 'TimeoutError'
+      ? 'Ответ задерживается. Проверь Telegram перед повторной отправкой.'
+      : failure instanceof TypeError || failure instanceof SyntaxError
+        ? 'Не удалось связаться с сервером. Проверь подключение и попробуй ещё раз.'
+        : failure.message;
+    error.hidden = false;
+  } finally {
+    submit.disabled = false;
+    document.querySelector('#again').disabled = false;
+  }
 });
