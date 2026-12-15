@@ -1,20 +1,40 @@
 import { validatePlan, formatPlan } from './date-plan.js';
 
+const themeInputs = [...document.querySelectorAll('input[name="theme"]')];
+const themeColors = {porcelain: '#edf2fa', sage: '#edf2ee', lavender: '#efedf8', apricot: '#fbefe5', cherry: '#f6eff1', ocean: '#e8f3f5', sand: '#f3efe3', midnight: '#181f32', plum: '#261d2e', graphite: '#222625'};
+function applyTheme(theme) {
+  if (!Object.hasOwn(themeColors, theme)) return;
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content = themeColors[theme];
+  themeInputs.forEach(input => { input.checked = input.value === theme; });
+  document.querySelector('#theme-name').textContent = themeInputs.find(input => input.checked).closest('label').querySelector('.palette-name').textContent;
+}
+try {
+  const saved = document.querySelector('.palette-picker').hidden ? null : localStorage.getItem('date-theme');
+  applyTheme(Object.hasOwn(themeColors, saved) ? saved : 'lavender');
+} catch { applyTheme('lavender'); }
+themeInputs.forEach(input => input.addEventListener('change', () => {
+  if (!input.checked) return;
+  applyTheme(input.value);
+  try { localStorage.setItem('date-theme', input.value); } catch { /* Themes also work without storage. */ }
+}));
+
 const noButton = document.querySelector('#no');
 const yesButton = document.querySelector('#yes');
 const hint = document.querySelector('#hint');
 let escapes = 0;
-const hints = ['Ой, кажется, кнопка немного стесняется…', 'Она тоже хочет, чтобы ты согласилась ♡', 'Обещаю: будет очень уютно', 'Ладно, я подожду твоё «Да» ♡'];
+let escapeAnimation = null;
+let noPlaceholder = null;
+const hints = ['Ой. У «Нет», кажется, другие планы.', 'Ладно, признаюсь: я болею за «Да» ♡', 'Это не баг. Это бабочки в кнопке.', 'Уговорить кнопку сложнее, чем выбрать кафе.'];
 
 function escapeButton() {
-  escapes += 1;
-  hint.textContent = hints[Math.min(escapes - 1, hints.length - 1)];
-  const width = noButton.offsetWidth;
-  const height = noButton.offsetHeight;
+  if (escapeAnimation) return;
+  // Read geometry before changing the hint or removing the button from the row.
+  const current = noButton.getBoundingClientRect();
+  const { width, height } = current;
   const maxX = Math.max(12, window.innerWidth - width - 12);
   const maxY = Math.max(12, window.innerHeight - height - 12);
   const yesRect = yesButton.getBoundingClientRect();
-  const current = noButton.getBoundingClientRect();
   let x = 12, y = 12;
   for (let attempt = 0; attempt < 30; attempt++) {
     x = 12 + Math.random() * Math.max(0, maxX - 12);
@@ -22,17 +42,40 @@ function escapeButton() {
     const overlapsYes = x < yesRect.right + 20 && x + width > yesRect.left - 20 && y < yesRect.bottom + 20 && y + height > yesRect.top - 20;
     if (!overlapsYes && Math.hypot(x - current.left, y - current.top) > 110) break;
   }
-  noButton.classList.add('escaping');
+  if (!noPlaceholder) {
+    noPlaceholder = document.createElement('span');
+    noPlaceholder.setAttribute('aria-hidden', 'true');
+    noPlaceholder.style.width = `${width}px`;
+    noPlaceholder.style.height = `${height}px`;
+    noPlaceholder.style.flexShrink = '0';
+    noButton.before(noPlaceholder);
+  }
   noButton.style.left = `${x}px`;
   noButton.style.top = `${y}px`;
+  noButton.classList.add('escaping');
+  escapes += 1;
+  hint.textContent = hints[Math.min(escapes - 1, hints.length - 1)];
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Animate the compositor transform from the visible position, including on first hover.
+    escapeAnimation = noButton.animate([
+      { transform: `translate(${current.left - x}px, ${current.top - y}px)` },
+      { transform: 'translate(0, 0)' },
+    ], { duration: 260, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    escapeAnimation.onfinish = () => { escapeAnimation = null; };
+  }
 }
 noButton.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') escapeButton(); });
 noButton.addEventListener('click', escapeButton);
-window.addEventListener('resize', () => {
+function resetNoButton() {
+  escapeAnimation?.cancel();
+  escapeAnimation = null;
+  noPlaceholder?.remove();
+  noPlaceholder = null;
   noButton.classList.remove('escaping');
   noButton.style.removeProperty('left');
   noButton.style.removeProperty('top');
-});
+}
+window.addEventListener('resize', resetNoButton);
 
 function celebrate() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -62,10 +105,9 @@ document.querySelector('#again').addEventListener('click', () => {
   document.body.classList.remove('planning');
   document.querySelector('#success-content').hidden = true;
   document.querySelector('#invite-content').hidden = false;
-  noButton.classList.remove('escaping');
-  noButton.style.cssText = '';
+  resetNoButton();
   escapes = 0;
-  hint.textContent = 'Мне кажется, ответ уже в твоём сердце';
+  hint.textContent = 'P.S. «Нет» сегодня немного стесняется.';
   yesButton.focus({ preventScroll: true });
 });
 
@@ -77,7 +119,7 @@ const error = document.querySelector('#form-error');
 const status = document.querySelector('#share-status');
 const submit = document.querySelector('#send-plan');
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-document.querySelector('#timezone-note').textContent = `Время в твоём часовом поясе: ${timezone.replaceAll('_', ' ')}. Он будет указан в приглашении.`;
+document.querySelector('#timezone-note').textContent = `Часовой пояс: ${timezone.replaceAll('_', ' ')}.`;
 let lastPayload = '';
 let requestId = '';
 
@@ -125,7 +167,7 @@ form.addEventListener('submit', async event => {
   submit.disabled = true;
   document.querySelector('#again').disabled = true;
   error.hidden = true;
-  status.textContent = 'Отправляем наш маленький план…';
+  status.textContent = 'Отправляем…';
   try {
     const response = await fetch('/api/invitations', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -133,7 +175,7 @@ form.addEventListener('submit', async event => {
     });
     const result = await response.json();
     if (!response.ok || !result.ok) throw new Error(result.error || 'Не удалось отправить приглашение. Попробуй ещё раз.');
-    status.textContent = 'Приглашение доставлено в Telegram. Теперь ждём нашу встречу ♡';
+    status.textContent = 'План отправлен. До встречи ♡';
     celebrate();
   } catch (failure) {
     status.textContent = '';

@@ -1,64 +1,74 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="lavender">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#edf1ef">
+  <meta name="theme-color" content="#efedf8">
   <meta name="description" content="У меня к тебе один очень важный вопрос… Маленькое приглашение на прекрасное свидание.">
   <title>Для тебя ♡</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header><a class="brand" href="./">a little love<span>♡</span></a><span class="header-note">особенное приглашение</span></header>
+  <header>
+    <a class="brand" href="./" aria-label="На главную">ты <span>+</span> я</a>
+    <details class="palette-picker" hidden>
+      <summary><span>Палитра · <span id="theme-name">Лаванда</span></span></summary>
+      <fieldset class="theme-switcher">
+        <legend class="sr-only">Выбрать палитру</legend>
+        <label class="theme-option"><input type="radio" name="theme" value="porcelain"><span class="palette-swatches swatches-porcelain" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="palette-name">Фарфор</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="sage"><span class="palette-swatches swatches-sage" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="palette-name">Шалфей</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="lavender" checked><span class="palette-swatches swatches-lavender" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="palette-name">Лаванда</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="apricot"><span class="palette-swatches swatches-apricot" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="palette-name">Абрикос</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="cherry"><span class="palette-swatches swatches-cherry" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="palette-name">Вишня</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="ocean"><span class="palette-swatches swatches-ocean" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="palette-name">Океан</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="sand"><span class="palette-swatches swatches-sand" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="palette-name">Песок</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="midnight"><span class="palette-swatches swatches-midnight" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="palette-name">Полночь</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="plum"><span class="palette-swatches swatches-plum" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="palette-name">Слива</span></label>
+        <label class="theme-option"><input type="radio" name="theme" value="graphite"><span class="palette-swatches swatches-graphite" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="palette-name">Графит</span></label>
+      </fieldset>
+    </details>
+  </header>
   <main>
-    <div class="eyebrow"><span></span> ТОЛЬКО ДЛЯ ТЕБЯ</div>
     <section class="invitation" aria-labelledby="question">
       <div class="art" aria-hidden="true">
-        <span class="spark spark-one">✧</span><span class="spark spark-two">✧</span><span class="tiny-heart">♡</span>
-        <div class="envelope"><div class="letter"><span>you + me</span><svg viewBox="0 0 100 90"><path d="M50 82C39 72 5 51 5 27 5 2 37-3 50 18 63-3 95 2 95 27 95 51 61 72 50 82Z"/></svg></div><div class="envelope-front"></div><div class="seal">♡</div></div>
+        <svg viewBox="0 0 180 130" fill="none"><path class="heart-fill" d="M77 106C64 92 30 72 30 49C30 24 61 19 75 40C88 18 118 26 118 49C118 72 91 94 77 106Z" transform="rotate(-14 75 65)"/><path class="heart-line" d="M113 108C101 96 76 79 76 61C76 41 100 37 112 54C123 36 148 42 148 61C148 79 125 98 113 108Z"/><path class="heart-thread" d="M79 107C72 120 88 125 102 117"/></svg>
       </div>
       <div id="invite-content">
-        <p class="handwritten">Псс… у меня есть идея</p>
-        <h1 id="question">Пойдёшь со мной<br>на <em>свидание?</em></h1>
-        <p class="description">Ты, я и немного магии.<br>Давай сделаем один вечер особенным.</p>
-        <div class="date-details"><span>✦ &nbsp; уютное место</span><i></i><span>♡ &nbsp; отличная компания</span></div>
-        <div class="buttons" id="buttons"><button class="yes" id="yes">Да, с удовольствием <span>♡</span></button><button class="no" id="no">Нет</button></div>
-        <p class="hint" id="hint" aria-live="polite">Мне кажется, ответ уже в твоём сердце</p>
+        <p class="flirty-note">Псс… у меня на тебя планы.</p>
+        <h1 id="question">Пойдёшь со мной<br>на свидание?</h1>
+        <p class="description">Ты, я и вечер без спешки.<br>За бабочек в животе не отвечаю.</p>
+        <div class="buttons" id="buttons"><button class="yes" id="yes">Да, давай ♡</button><button class="no" id="no">Нет</button></div>
+        <p class="hint" id="hint" aria-live="polite">P.S. «Нет» сегодня немного стесняется.</p>
       </div>
       <div id="success-content" hidden>
-        <p class="handwritten">Уже предвкушаю нашу встречу</p>
-        <h1 tabindex="-1" id="success-title">Давай выберем<br><em>наш маленький план.</em></h1>
-        <p class="description">Любимое место, удобное время — и мы вдвоём.</p>
+        <h1 tabindex="-1" id="success-title">Это официально: свидание!</h1>
+        <p class="description">Я уже улыбаюсь. Осталось выбрать место и время.</p>
         <form id="date-form">
           <fieldset class="place-fieldset">
-            <legend>Как проведём время?</legend>
+            <legend>Чем займёмся?</legend>
             <div class="place-options">
-              <label class="place-option"><input type="radio" name="activity" value="Кофе и разговоры" checked><span class="place-icon" aria-hidden="true">☕</span><span><strong>За чашкой кофе</strong><small>Без спешки, обо всём</small></span><span class="radio-mark" aria-hidden="true"></span></label>
-              <label class="place-option"><input type="radio" name="activity" value="Ужин вдвоём"><span class="place-icon" aria-hidden="true">♧</span><span><strong>Красивый ужин</strong><small>Вечер с особым вкусом</small></span><span class="radio-mark" aria-hidden="true"></span></label>
-              <label class="place-option"><input type="radio" name="activity" value="Прогулка"><span class="place-icon" aria-hidden="true">☀</span><span><strong>На прогулку</strong><small>Поймаем закат вместе</small></span><span class="radio-mark" aria-hidden="true"></span></label>
-              <label class="place-option"><input type="radio" name="activity" value="Кино"><span class="place-icon" aria-hidden="true">▷</span><span><strong>В кино</strong><small>Места для двоих</small></span><span class="radio-mark" aria-hidden="true"></span></label>
+              <label class="place-option"><input type="radio" name="activity" value="Кофе и разговоры" checked><span class="place-icon" aria-hidden="true">☕</span><span><strong>Кофе</strong><small>Поболтаем обо всём</small></span><span class="radio-mark" aria-hidden="true"></span></label>
+              <label class="place-option"><input type="radio" name="activity" value="Ужин вдвоём"><span class="place-icon" aria-hidden="true">♧</span><span><strong>Ужин</strong><small>Повод нарядиться</small></span><span class="radio-mark" aria-hidden="true"></span></label>
+              <label class="place-option"><input type="radio" name="activity" value="Прогулка"><span class="place-icon" aria-hidden="true">☀</span><span><strong>Прогулка</strong><small>Можно за руку</small></span><span class="radio-mark" aria-hidden="true"></span></label>
+              <label class="place-option"><input type="radio" name="activity" value="Кино"><span class="place-icon" aria-hidden="true">▷</span><span><strong>Кино</strong><small>Места для двоих</small></span><span class="radio-mark" aria-hidden="true"></span></label>
             </div>
           </fieldset>
-          <label class="field">Где именно встретимся?<input id="venue" name="venue" type="text" placeholder="Название кафе, адрес или место встречи" maxlength="160" required><small>Добавь город, если мы сейчас в разных местах.</small></label>
+          <label class="field">Место встречи<input id="venue" name="venue" type="text" placeholder="Название или адрес" maxlength="160" required></label>
           <div class="field-row">
             <label class="field">Дата<input id="date" name="date" type="date" required></label>
             <label class="field">Время<input id="time" name="time" type="time" required></label>
           </div>
           <p class="timezone-note" id="timezone-note"></p>
-          <label class="field">Пара слов от себя <span class="optional">необязательно</span><textarea id="note" name="note" rows="2" maxlength="400" placeholder="Например: захвати хорошее настроение ♡"></textarea></label>
-          <div class="plan-preview"><span class="plan-label">НАШ ПЛАН</span><p id="plan-summary" aria-live="polite">Кофе и разговоры · осталось выбрать место и время</p></div>
+          <label class="field"><span class="field-caption">Пожелания <span class="optional">необязательно</span></span><textarea id="note" name="note" rows="2" maxlength="400" placeholder="Что-нибудь добавим?"></textarea></label>
+          <details class="plan-preview"><summary>Посмотреть план</summary><p id="plan-summary" aria-live="polite">Кофе и разговоры · осталось выбрать место и время</p></details>
           <p id="form-error" class="form-error" role="alert" hidden></p>
           <button type="submit" class="yes telegram-button" id="send-plan">Отправить в Telegram <span aria-hidden="true">♡</span></button>
-          <p class="send-note">Наш план придёт мне в Telegram.<br>Осталось только дождаться встречи.</p>
           <p id="share-status" class="share-status" role="status"></p>
         </form>
-        <button type="button" class="again" id="again">Вернуться к приглашению</button>
+        <button type="button" class="again" id="again">Назад</button>
       </div>
     </section>
-    <p class="bottom-note">маленький вопрос, большое предвкушение</p>
   </main>
-  <footer><span>Сделано с трепетом</span><span>и мыслями о тебе ♡</span></footer>
   <div id="confetti" aria-hidden="true"></div>
   <script type="module" src="script.js"></script>
 </body>
